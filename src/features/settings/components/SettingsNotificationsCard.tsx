@@ -10,7 +10,7 @@ export function SettingsNotificationsCard() {
   return (
     <View className="gap-4 rounded-home-card bg-home-surface p-5 shadow-home-clay">
       <AppText className="text-[16px] leading-[22px] text-home-ink" variant="subtitle">
-        Notificacoes
+        Notificações
       </AppText>
 
       <View className="flex-row items-center justify-between rounded-2xl bg-home-canvas px-4 py-3">

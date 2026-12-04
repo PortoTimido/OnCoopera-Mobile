@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { Alert } from "react-native";
 
 import { SettingsScreen } from "@/features/settings/screens/SettingsScreen";
 import type { AuthResponse } from "@/lib/api/auth";
@@ -70,14 +71,13 @@ describe("settings screen", () => {
     expect(screen.getByText("Alertas importantes")).toBeTruthy();
     expect(screen.getByText("Privacidade e Seguranca")).toBeTruthy();
     expect(screen.getByText("Alterar senha")).toBeTruthy();
-    expect(screen.getByText("Privacidade de dados")).toBeTruthy();
+    expect(screen.queryByText("Privacidade de dados")).toBeNull();
     expect(screen.getByText("Termos de uso")).toBeTruthy();
     expect(screen.getByText("Politica de privacidade")).toBeTruthy();
     expect(screen.getByTestId("settings-logout")).toBeTruthy();
 
     expect(screen.getByTestId("settings-edit-profile").props.accessibilityState?.disabled).toBeFalsy();
     expect(screen.getByTestId("settings-alterar-senha").props.accessibilityState?.disabled).toBeFalsy();
-    expect(screen.getByTestId("settings-privacidade-dados").props.accessibilityState?.disabled).toBe(true);
     expect(screen.getByTestId("settings-termos-uso").props.accessibilityState?.disabled).toBe(false);
     expect(screen.getByTestId("settings-politica-privacidade").props.accessibilityState?.disabled).toBe(false);
   });
@@ -89,6 +89,21 @@ describe("settings screen", () => {
 
     expect(mockRouterPush).toHaveBeenNthCalledWith(1, "/documentos-legais/TERMOS_USO");
     expect(mockRouterPush).toHaveBeenNthCalledWith(2, "/documentos-legais/POLITICA_PRIVACIDADE");
+  });
+
+  it("asks for confirmation before removing a profile photo", async () => {
+    setMemorySession({ ...session, usuario: { ...session.usuario, imagemUrl: "https://example.com/avatar.jpg" } });
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+
+    await render(<SettingsScreen />);
+    expect(screen.getByLabelText("Alterar foto de perfil")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Remover foto de perfil"));
+
+    expect(alert).toHaveBeenCalledWith("Remover foto", "Deseja remover sua foto de perfil?", expect.arrayContaining([
+      expect.objectContaining({ text: "Cancelar", style: "cancel" }),
+      expect.objectContaining({ text: "Remover", style: "destructive" }),
+    ]));
+    alert.mockRestore();
   });
 
   it("updates the patient's name through the edit name modal", async () => {

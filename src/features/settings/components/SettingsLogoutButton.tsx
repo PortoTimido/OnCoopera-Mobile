@@ -31,7 +31,7 @@ export function SettingsLogoutButton() {
       accessibilityLabel="Sair da conta"
       accessibilityRole="button"
       accessibilityState={{ busy: loading, disabled: loading }}
-      className="min-h-14 flex-row items-center justify-center gap-2 rounded-pill bg-feedback-danger-soft px-6"
+      className="min-h-14 flex-row items-center justify-center gap-2 rounded-pill border border-feedback-danger/30 bg-feedback-danger-soft px-6"
       disabled={loading}
       onPress={handleLogout}
       testID="settings-logout"

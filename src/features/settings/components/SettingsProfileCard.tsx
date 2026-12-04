@@ -1,4 +1,4 @@
-import { Camera, Pencil } from "lucide-react-native";
+import { Camera, Pencil, Trash2 } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native-css/components";
 
 import { AppText, UserAvatar } from "@/components/ui";
@@ -34,12 +34,25 @@ export function SettingsProfileCard({
         <Pressable
           accessibilityLabel="Alterar foto de perfil"
           accessibilityRole="button"
-          className="absolute -bottom-1 -right-1 size-6 items-center justify-center rounded-pill bg-home-canvas"
+          className="absolute -bottom-1 -right-1 size-7 items-center justify-center rounded-pill bg-home-canvas"
           disabled={isUploadingAvatar}
+          hitSlop={8}
           onPress={onAvatarPress}
         >
-          <Camera color={nativePropColors.homeMuted} size={13} strokeWidth={2.3} />
+          <Camera color={nativePropColors.homeMuted} size={15} strokeWidth={2.3} />
         </Pressable>
+        {hasAvatar ? (
+          <Pressable
+            accessibilityLabel="Remover foto de perfil"
+            accessibilityRole="button"
+            className="absolute -bottom-1 -left-1 size-7 items-center justify-center rounded-pill bg-home-canvas"
+            disabled={isUploadingAvatar}
+            hitSlop={8}
+            onPress={onRemoveAvatarPress}
+          >
+            <Trash2 color={nativePropColors.danger} size={15} strokeWidth={2.3} />
+          </Pressable>
+        ) : null}
       </View>
 
       <View className="flex-1 gap-0.5">
@@ -59,18 +72,6 @@ export function SettingsProfileCard({
       >
         <Pencil color={nativePropColors.homeMuted} size={16} strokeWidth={2.2} />
       </Pressable>
-
-      {hasAvatar ? (
-        <Pressable
-          accessibilityLabel="Remover foto de perfil"
-          accessibilityRole="button"
-          className="absolute bottom-2 left-5"
-          disabled={isUploadingAvatar}
-          onPress={onRemoveAvatarPress}
-        >
-          <Text className="font-sans text-[11px] text-home-muted">Remover foto</Text>
-        </Pressable>
-      ) : null}
     </View>
   );
 }

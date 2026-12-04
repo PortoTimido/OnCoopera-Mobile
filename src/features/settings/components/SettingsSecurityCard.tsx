@@ -1,4 +1,4 @@
-import { ChevronRight, FileText, Info, Lock, ShieldCheck } from "lucide-react-native";
+import { ChevronRight, FileText, Info, Lock } from "lucide-react-native";
 import type { ComponentType } from "react";
 import { Pressable, Text, View } from "react-native-css/components";
 
@@ -20,7 +20,6 @@ type SettingsSecurityCardProps = {
 export function SettingsSecurityCard({ onChangePasswordPress, onPrivacyPolicyPress, onTermsOfUsePress }: SettingsSecurityCardProps) {
   const securityItems: Array<{ icon: IconComponent; id: string; label: string; onPress?: () => void }> = [
     { icon: Lock, id: "alterar-senha", label: "Alterar senha", onPress: onChangePasswordPress },
-    { icon: ShieldCheck, id: "privacidade-dados", label: "Privacidade de dados" },
     { icon: FileText, id: "termos-uso", label: "Termos de uso", onPress: onTermsOfUsePress },
     { icon: Info, id: "politica-privacidade", label: "Politica de privacidade", onPress: onPrivacyPolicyPress },
   ];
