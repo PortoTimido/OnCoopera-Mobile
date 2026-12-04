@@ -17,7 +17,7 @@ import {
   getRegistroDate,
 } from "../diario-sintomas-formatters";
 
-const HISTORY_PAGE_SIZE = 20;
+const HISTORY_PAGE_SIZE = 5;
 
 type SintomaSelectionState = Partial<
   Record<SintomaTipo, { descricaoOutro?: string; intensidade: number }>

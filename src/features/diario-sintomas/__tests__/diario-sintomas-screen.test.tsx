@@ -61,7 +61,7 @@ describe("diario sintomas screen", () => {
       },
     });
     mockedGetRegistroDiarioHoje.mockRejectedValue(new ApiError(404, "not found"));
-    mockedListRegistrosDiarios.mockResolvedValue({ data: [], page: 1, pageSize: 20, total: 0, totalPages: 0 });
+    mockedListRegistrosDiarios.mockResolvedValue({ data: [], page: 1, pageSize: 5, total: 0, totalPages: 0 });
   });
 
   afterEach(() => {
@@ -108,7 +108,7 @@ describe("diario sintomas screen", () => {
     mockedListRegistrosDiarios.mockResolvedValue({
       data: [{ dataHora: "2024-07-14T10:00:00.000Z", dataRegistro: undefined as unknown as string, humor: "BEM", id: "registro-antigo", sintomas: [{ intensidade: 6, tipo: "FEBRE" }] }],
       page: 1,
-      pageSize: 20,
+      pageSize: 5,
       total: 1,
       totalPages: 1,
     });
@@ -118,6 +118,22 @@ describe("diario sintomas screen", () => {
     await waitFor(() => expect(screen.getByTestId("diario-history-item-registro-antigo")).toBeTruthy());
     expect(screen.getByText("14 de jul")).toBeTruthy();
     expect(screen.queryByText(/NaN de undefined/)).toBeNull();
+  });
+
+  it("loads history in pages of five and appends the next page", async () => {
+    const record = (id: string) => ({ dataHora: "2024-07-14T10:00:00.000Z", dataRegistro: "2024-07-14", humor: "BEM" as const, id, sintomas: [{ intensidade: 6, tipo: "FEBRE" as const }] });
+    mockedListRegistrosDiarios.mockResolvedValueOnce({ data: [record("primeiro")], page: 1, pageSize: 5, total: 6, totalPages: 2 });
+    mockedListRegistrosDiarios.mockResolvedValueOnce({ data: [record("segundo")], page: 2, pageSize: 5, total: 6, totalPages: 2 });
+
+    await render(<DiarioSintomasScreen />);
+    await waitFor(() => expect(screen.getByTestId("diario-history-item-primeiro")).toBeTruthy());
+    expect(mockedListRegistrosDiarios).toHaveBeenCalledWith({ page: 1, pageSize: 5 }, "token");
+
+    await fireEvent.press(screen.getByLabelText("Carregar mais registros"));
+    await waitFor(() => expect(screen.getByTestId("diario-history-item-segundo")).toBeTruthy());
+    expect(screen.getByTestId("diario-history-item-primeiro")).toBeTruthy();
+    expect(mockedListRegistrosDiarios).toHaveBeenCalledWith({ page: 2, pageSize: 5 }, "token");
+    expect(screen.queryByLabelText("Carregar mais registros")).toBeNull();
   });
 
   it("explains that the diary is restricted to patient accounts", async () => {
