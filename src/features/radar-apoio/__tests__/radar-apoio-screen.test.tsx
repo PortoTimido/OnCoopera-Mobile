@@ -49,23 +49,27 @@ describe("radar apoio list screen", () => {
     jest.clearAllMocks();
   });
 
-  it("uses the geocoded city and loads ten supports per page", async () => {
-    mockedLocation.getCurrentPositionAsync.mockRejectedValue(new Error("unavailable"));
+  it("searches by city without using device location or geocoding", async () => {
     await render(<RadarApoioListScreen />);
     await fireEvent.changeText(screen.getByLabelText("Cidade para buscar apoios"), "São Paulo");
     await fireEvent(screen.getByLabelText("Cidade para buscar apoios"), "blur");
-    await waitFor(() => expect(mockedListApoios).toHaveBeenCalledWith(expect.objectContaining({ cidade: "São Paulo", latitude: -23.56, longitude: -46.65, page: 1, pageSize: 10 })));
+    await waitFor(() => expect(mockedListApoios).toHaveBeenCalledWith(expect.objectContaining({ cidade: "São Paulo", latitude: undefined, longitude: undefined, page: 1, pageSize: 10 })));
+    expect(mockedLocation.geocodeAsync).not.toHaveBeenCalled();
   });
 
-  it("falls back to device coordinates and then the profile address", async () => {
-    mockedLocation.geocodeAsync.mockResolvedValue([] as never);
+  it("uses device coordinates when no city is provided", async () => {
     await render(<RadarApoioListScreen />);
     await waitFor(() => expect(mockedListApoios).toHaveBeenCalledWith(expect.objectContaining({ latitude: -22, longitude: -43 })));
+  });
 
-    mockedLocation.getCurrentPositionAsync.mockRejectedValueOnce(new Error("unavailable"));
-    await fireEvent.changeText(screen.getByLabelText("Cidade para buscar apoios"), "Rio de Janeiro");
-    await fireEvent(screen.getByLabelText("Cidade para buscar apoios"), "blur");
-    await waitFor(() => expect(mockedListApoios).toHaveBeenLastCalledWith(expect.objectContaining({ cidade: "Rio de Janeiro", latitude: -23, longitude: -46 })));
+  it("searches for Itu even when geocoding is unavailable", async () => {
+    mockedLocation.geocodeAsync.mockResolvedValue([] as never);
+    await render(<RadarApoioListScreen />);
+    await waitFor(() => expect(mockedListApoios).toHaveBeenCalled());
+    mockedListApoios.mockClear();
+    await fireEvent.changeText(screen.getByLabelText("Cidade para buscar apoios"), "Itu");
+    await fireEvent(screen.getByLabelText("Cidade para buscar apoios"), "submitEditing");
+    await waitFor(() => expect(mockedListApoios).toHaveBeenCalledWith(expect.objectContaining({ cidade: "Itu", latitude: undefined, longitude: undefined })));
   });
 
   it("keeps the listing available when no reference coordinate is available", async () => {

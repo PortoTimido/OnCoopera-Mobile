@@ -18,6 +18,7 @@ export function RadarLocationInput({ onBlur, onChangeText, value }: RadarLocatio
         className="flex-1 font-sans-semibold text-[16px] text-home-ink"
         onChangeText={onChangeText}
         onBlur={onBlur}
+        onSubmitEditing={onBlur}
         placeholder="Informe sua cidade"
         placeholderTextColor={nativePropColors.homeMuted}
         returnKeyType="search"

@@ -24,7 +24,7 @@ async function getForegroundPermission() {
   return current.status === "granted" ? current : Location.requestForegroundPermissionsAsync();
 }
 
-async function resolveReferenceCoordinates(city: string, profileCoordinates?: Coordinates): Promise<Coordinates | undefined> {
+async function resolveReferenceCoordinates(profileCoordinates?: Coordinates): Promise<Coordinates | undefined> {
   try {
     const permission = await getForegroundPermission();
     debug("location-permission", { status: permission.status });
@@ -37,20 +37,7 @@ async function resolveReferenceCoordinates(city: string, profileCoordinates?: Co
       }
     }
   } catch {
-    // Continue with the city and profile fallbacks.
-  }
-
-  if (city) {
-    try {
-      const [geocodedCity] = await Location.geocodeAsync(city);
-      if (isValidCoordinates(geocodedCity)) {
-        const coordinates = { latitude: geocodedCity.latitude, longitude: geocodedCity.longitude };
-        debug("location-source", { source: "city", coordinates });
-        return coordinates;
-      }
-    } catch {
-      // The saved profile address is the final fallback.
-    }
+    // The saved profile address is the final fallback.
   }
 
   if (isValidCoordinates(profileCoordinates)) debug("location-source", { source: "profile", coordinates: profileCoordinates });
@@ -105,9 +92,9 @@ export function useRadarApoio() {
     setIsLoadingMore(false);
     setIsLoading(true);
     try {
-      const coordinates = await resolveReferenceCoordinates(submittedCity, profileCoordinates.current);
+      const coordinates = submittedCity ? undefined : await resolveReferenceCoordinates(profileCoordinates.current);
       if (requestVersion.current !== version) return;
-      if (!coordinates) {
+      if (!submittedCity && !coordinates) {
         debug("search-aborted", { reason: "missing-coordinates", city: submittedCity });
         setError("Informe uma cidade válida ou permita o acesso à localização para encontrar apoios em até 10 km.");
         return;
@@ -170,5 +157,6 @@ export function useRadarApoio() {
 
   const submitCity = useCallback(() => setSubmittedCity(city.trim()), [city]);
 
-  return { apoios, city, error, hasMore: page < totalPages, isLoading: isProfileLoading || isLoading, isLoadingMore, loadMore, referenceCoordinates: activeQuery.current?.coordinates, retry, selectedType, setCity, setSelectedType, submitCity };
+  const referenceCoordinates = activeQuery.current?.coordinates ?? apoios.find((apoio) => isValidCoordinates(apoio.endereco))?.endereco;
+  return { apoios, city, error, hasMore: page < totalPages, isLoading: isProfileLoading || isLoading, isLoadingMore, loadMore, referenceCoordinates, retry, selectedType, setCity, setSelectedType, submitCity, usingCity: Boolean(activeQuery.current?.city) };
 }

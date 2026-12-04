@@ -15,7 +15,7 @@ import { useRadarApoio } from "../hooks/use-radar-apoio";
 export function RadarApoioListScreen() {
   const { dateTimeLabel } = useHomeClock();
   const { avatarUri, initials } = useHomeUser();
-  const { apoios, city, error, hasMore, isLoading, isLoadingMore, loadMore, referenceCoordinates, retry, selectedType, setCity, setSelectedType, submitCity } = useRadarApoio();
+  const { apoios, city, error, hasMore, isLoading, isLoadingMore, loadMore, referenceCoordinates, retry, selectedType, setCity, setSelectedType, submitCity, usingCity } = useRadarApoio();
 
   return (
     <SafeAreaView edges={[]} style={{ backgroundColor: nativePropColors.homeCanvas, flex: 1 }}>
@@ -64,7 +64,7 @@ export function RadarApoioListScreen() {
               </View>
               <RadarLocationInput onBlur={submitCity} onChangeText={setCity} value={city} />
               <RadarTypeFilters onSelect={setSelectedType} selectedType={selectedType} />
-              {apoios.length > 0 && referenceCoordinates ? <RadarMap apoios={apoios} location={referenceCoordinates} showUserLocation /> : null}
+              {apoios.length > 0 && referenceCoordinates ? <RadarMap apoios={apoios} location={referenceCoordinates} showUserLocation={!usingCity} /> : null}
             </View>
           }
           onEndReached={() => {
