@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native-css/components";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/ui";
 import { LegalDocumentContent } from "@/features/documentos-legais/components/LegalDocumentContent";
@@ -19,6 +19,7 @@ type LegalDocumentScreenProps = { type: LegalDocumentType };
 
 export function LegalDocumentScreen({ type }: LegalDocumentScreenProps) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [document, setDocument] = useState<LegalDocument | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,7 +43,7 @@ export function LegalDocumentScreen({ type }: LegalDocumentScreenProps) {
   return (
     <SafeAreaView edges={[]} style={{ backgroundColor: nativePropColors.homeCanvas, flex: 1 }}>
       <View className="flex-1 bg-home-canvas" testID="legal-document-screen">
-        <View className="h-14 flex-row items-center gap-3 border-b border-home-border bg-home-surface px-4">
+        <View className="h-14 flex-row items-center gap-3 border-b border-home-border bg-home-surface px-4" style={{ height: 56 + insets.top, paddingTop: insets.top }}>
           <Pressable accessibilityLabel="Voltar" accessibilityRole="button" className="size-8 items-center justify-center" hitSlop={8} onPress={() => router.back()}>
             <ArrowLeft color={nativePropColors.brandPrimary} size={22} strokeWidth={2.4} />
           </Pressable>
